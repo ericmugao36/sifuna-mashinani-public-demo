@@ -1,4 +1,4 @@
-
+﻿
 import sqlite3
 from pathlib import Path
 
@@ -16,13 +16,13 @@ DB_PATH = ROOT / "data" / "public_demo.db"
 
 st.set_page_config(
     page_title="Sifuna Mashinani | Public Demo",
-    page_icon="🗳️",
+    page_icon="vote_icon.svg",
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="collapsed",
 )
 
 DEMO_NOTICE = (
-    "PUBLIC DEMO — fictional sample operational data; "
+    "PUBLIC DEMO â€” fictional sample operational data; "
     "please don't enter real personal information."
 )
 
@@ -225,7 +225,7 @@ def format_number(value):
 
 
 def show_demo_header():
-    st.warning(DEMO_NOTICE, icon="⚠️")
+    st.warning(DEMO_NOTICE, icon="âš ï¸")
     st.caption(
         "This is a demonstration environment. "
         "All operational records and election results are fictional. "
@@ -466,59 +466,36 @@ if page == "Overview":
     c2.metric("Constituencies", format_number(constituencies))
     c3.metric("Wards", format_number(wards))
     c4.metric("Polling Stations", format_number(stations))
-
-    st.divider()
-    st.subheader("Sample Operational Records")
-
-    representatives = get_count(
-        "SELECT COUNT(*) FROM representatives"
-    )
-    events = get_count("SELECT COUNT(*) FROM events")
-    reports = get_count("SELECT COUNT(*) FROM activity_reports")
-    issues = get_count("SELECT COUNT(*) FROM issues")
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric("Fictional Representatives", representatives)
-    c2.metric("Sample Events", events)
-    c3.metric("Field Reports", reports)
-    c4.metric("Sample Issues", issues)
-
-    st.divider()
-
-    st.subheader("Geographical Coverage by County")
+    st.subheader("Polling Stations by County")
 
     county_data = read_query("""
         SELECT
             c.name AS County,
-            (SELECT COUNT(*) FROM constituencies x
-             WHERE x.county_id = c.id) AS Constituencies,
-            (SELECT COUNT(*) FROM wards w
-             WHERE w.county_id = c.id) AS Wards,
             (SELECT COUNT(*) FROM polling_stations p
              WHERE p.county_id = c.id) AS Polling_Stations
         FROM counties c
         ORDER BY c.name
     """)
 
-    if not show_empty_message(county_data):
-        st.dataframe(
-            county_data,
-            use_container_width=True,
-            hide_index=True,
-        )
+    fig = px.bar(
+        county_data,
+        x="County",
+        y="Polling_Stations",
+        title="Polling Stations by County",
+    )
 
-        fig = px.bar(
-            county_data,
-            x="County",
-            y="Polling_Stations",
-            title="Polling Stations by County",
-        )
-        fig.update_layout(xaxis_tickangle=-60)
-        st.plotly_chart(fig, use_container_width=True)
+    fig.update_layout(
+        autosize=True,
+        height=400,
+        xaxis_tickangle=-60,
+    )
 
-
-# --------------------------------------------------
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        config={"staticPlot": True, "responsive": True, "displayModeBar": False},
+        theme=None,
+    )
 
     st.divider()
     st.caption(
@@ -1011,7 +988,7 @@ elif page == "Elections & Results":
             y="Votes",
             title="Illustrative Sample Votes Only",
         )
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, use_container_width=True, config={"responsive": True, "staticPlot": True, "displayModeBar": False}, theme=None)
 
 
 # --------------------------------------------------
@@ -1030,12 +1007,12 @@ elif page == "Excel Downloads":
     st.subheader("Planned workbook contents")
 
     st.markdown("""
-    1. **Polling Station Register** — county, constituency, ward,
+    1. **Polling Station Register** â€” county, constituency, ward,
        station code and station name.
-    2. **Field Activities** — visits, activities, achievements and
+    2. **Field Activities** â€” visits, activities, achievements and
        follow-up actions.
-    3. **Issues & Follow-ups** — issues, priority, action and status.
-    4. **Instructions** — how to complete and return the workbook.
+    3. **Issues & Follow-ups** â€” issues, priority, action and status.
+    4. **Instructions** â€” how to complete and return the workbook.
 
     The private dashboard's authenticated downloads will later restrict
     each representative to their assigned geographical area.
@@ -1048,5 +1025,43 @@ elif page == "Excel Downloads":
 
 st.sidebar.divider()
 st.sidebar.caption("Sifuna Mashinani Dashboard")
-st.sidebar.caption("Public Demo • Read-only")
+st.sidebar.caption("Public Demo â€¢ Read-only")
 st.sidebar.caption("Fictional operational records")
+
+
+# LMM MOBILE SIDEBAR DRAWER FIX
+st.markdown("""
+<style>
+@media (max-width: 640px) {
+    [data-testid="stSidebar"] {
+        width: min(78vw, 280px) !important;
+        min-width: min(78vw, 280px) !important;
+        max-width: 280px !important;
+    }
+
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stExpandSidebarButton"] {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        border-radius: 7px !important;
+    }
+
+    [data-testid="stSidebarCollapseButton"] svg,
+    [data-testid="stExpandSidebarButton"] svg {
+        display: none !important;
+    }
+
+    [data-testid="stSidebarCollapseButton"]::after,
+    [data-testid="stExpandSidebarButton"]::after {
+        content: "☰";
+        font-size: 22px;
+        line-height: 1;
+        color: #082b68;
+    }
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+
